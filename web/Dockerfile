@@ -6,7 +6,7 @@ COPY package.json .
 
 RUN npm install
 
-COPY ../../mi-app .
+COPY . .
 
 EXPOSE 3000
 

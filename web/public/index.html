@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hospital App</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #e0e7ff;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --shadow: 0 4px 24px rgba(99,102,241,0.08);
+    --shadow-hover: 0 8px 32px rgba(99,102,241,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    height: 64px;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+  }
+  .nav-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .nav-brand h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .nav-brand span {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 400;
+    display: block;
+    line-height: 1;
+  }
+  nav button {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  nav button:hover { background: var(--bg); color: var(--text); }
+  nav button.active {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+  }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 32px auto; padding: 0 20px; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 28px;
+  }
+  .card-icon {
+    width: 42px; height: 42px;
+    background: var(--primary-light);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .card-title h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .card-title p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* FORM */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    transition: all 0.15s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  }
+
+  .section-divider {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 12px;
+    margin: 4px 0;
+  }
+  .section-divider span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* BUTTON */
+  .btn {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+    margin-top: 4px;
+    transition: all 0.15s;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+    letter-spacing: 0.2px;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-sm {
+    width: auto;
+    padding: 8px 18px;
+    font-size: 0.82rem;
+    margin-top: 0;
+    box-shadow: none;
+  }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .alert.success { background: var(--success-light); color: #065f46; border: 1px solid #6ee7b7; }
+  .alert.error   { background: var(--danger-light);  color: #991b1b; border: 1px solid #fca5a5; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .stat-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+  }
+  .stat-card .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead { background: #f8fafc; }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--text);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #f8faff; }
+
+  .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; color: white;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .name-cell { display: flex; align-items: center; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .badge.si  { background: var(--success-light); color: #065f46; }
+  .badge.si::before  { background: var(--success); }
+  .badge.no  { background: var(--danger-light);  color: #991b1b; }
+  .badge.no::before  { background: var(--danger); }
+
+  .citas-badge {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    font-size: 0.9rem;
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+
+  .table-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 20px;
+  }
+  .count-text { font-size: 0.82rem; color: var(--muted); }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .full { grid-column: 1; }
+    .stats { grid-template-columns: 1fr; }
+    nav { padding: 0 16px; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+
+const INITIAL = {
+  nombre: '', fecha_nacimiento: '', genero: 'M', telefono: '',
+  peso_kg: '', fecha_cita: '', hora_cita: '', motivo: '', costo: ''
+};
+
+const COLORS = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444'];
+const getColor = (name) => COLORS[name.charCodeAt(0) % COLORS.length];
+const getInitials = (name) => name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+function Formulario({ onGuardado }) {
+  const [form, setForm] = useState(INITIAL);
+  const [msg, setMsg]   = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMsg(null);
+    try {
+      const res = await fetch('/api/pacientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setMsg({ tipo: 'success', texto: 'Paciente registrado correctamente' });
+        setForm(INITIAL);
+        onGuardado();
+      } else {
+        setMsg({ tipo: 'error', texto: 'Error: ' + data.error });
+      }
+    } catch {
+      setMsg({ tipo: 'error', texto: 'No se pudo conectar al servidor' });
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="card">
+      <div className="card-header">
+        <div className="card-icon">🧑‍⚕️</div>
+        <div className="card-title">
+          <h2>Registrar Paciente</h2>
+          <p>Complete los datos del paciente y su cita médica</p>
+        </div>
+      </div>
+
+      {msg && (
+        <div className={`alert ${msg.tipo}`}>
+          {msg.tipo === 'success' ? '✅' : '❌'} {msg.texto}
+        </div>
+      )}
+
+      <form onSubmit={enviar}>
+        <div className="grid">
+          <div className="section-divider full"><span>Datos del paciente</span></div>
+
+          <div className="field full">
+            <label>Nombre completo</label>
+            <input
+              placeholder="Ej: Juan García López"
+              value={form.nombre}
+              onChange={e=>set('nombre',e.target.value)}
+              required />
+          </div>
+
+          <div className="field">
+            <label>Fecha de nacimiento</label>
+            <input type="date" value={form.fecha_nacimiento} onChange={e=>set('fecha_nacimiento',e.target.value)} required />
+          </div>
+
+          <div className="field">
+            <label>Género</label>
+            <select value={form.genero} onChange={e=>set('genero',e.target.value)}>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+
+          <div className="field">
+            <label>Teléfono</label>
+            <input placeholder="Ej: 300 123 4567" value={form.telefono} onChange={e=>set('telefono',e.target.value)} />
+          </div>
+
+          <div className="field">
+            <label>Peso (kg)</label>
+            <input type="number" step="0.01" placeholder="Ej: 70.5" value={form.peso_kg} onChange={e=>set('peso_kg',e.target.value)} required />
+          </div>
+
+          <div className="section-divider full"><span>Datos de la cita</span></div>
+
+          <div className="field">
+            <label>Fecha de la cita</label>
+            <input type="date" value={form.fecha_cita} onChange={e=>set('fecha_cita',e.target.value)} required />
+          </div>
+
+          <div className="field">
+            <label>Hora</label>
+            <input type="time" value={form.hora_cita} onChange={e=>set('hora_cita',e.target.value)} required />
+          </div>
+
+          <div className="field full">
+            <label>Motivo de la cita</label>
+            <input placeholder="Ej: Revisión general" value={form.motivo} onChange={e=>set('motivo',e.target.value)} required />
+          </div>
+
+          <div className="field">
+            <label>Costo ($)</label>
+            <input type="number" step="0.01" placeholder="Ej: 50000" value={form.costo} onChange={e=>set('costo',e.target.value)} required />
+          </div>
+
+          <div className="full">
+            <button className="btn" type="submit" disabled={loading}>
+              {loading ? '⏳ Guardando...' : '+ Registrar Paciente'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function Lista() {
+  const [pacientes, setPacientes] = useState([]);
+  const [loading, setLoading]     = useState(true);
+
+  const cargar = async () => {
+    setLoading(true);
+    try {
+      const res  = await fetch('/api/pacientes');
+      const data = await res.json();
+      setPacientes(data);
+    } catch {}
+    setLoading(false);
+  };
+
+  useEffect(() => { cargar(); }, []);
+
+  const total   = pacientes.length;
+  const activos = pacientes.filter(p => p.activo).length;
+  const citas   = pacientes.reduce((s, p) => s + Number(p.total_citas), 0);
+
+  if (loading) return (
+    <div className="card">
+      <div className="empty"><span className="empty-icon">⏳</span>Cargando pacientes...</div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className="stats">
+        <div className="stat-card">
+          <div className="stat-num">{total}</div>
+          <div className="stat-label">Total pacientes</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-num" style={{color:'var(--success)'}}>{activos}</div>
+          <div className="stat-label">Pacientes activos</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-num" style={{color:'#f59e0b'}}>{citas}</div>
+          <div className="stat-label">Citas registradas</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <div className="card-icon">📋</div>
+          <div className="card-title">
+            <h2>Listado de Pacientes</h2>
+            <p>Todos los pacientes registrados en el sistema</p>
+          </div>
+        </div>
+
+        {pacientes.length === 0 ? (
+          <div className="empty">
+            <span className="empty-icon">🏥</span>
+            No hay pacientes registrados aún
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Paciente</th>
+                  <th>Nacimiento</th>
+                  <th>Teléfono</th>
+                  <th>Peso</th>
+                  <th>Estado</th>
+                  <th>Citas</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pacientes.map(p => (
+                  <tr key={p.id_paciente}>
+                    <td style={{color:'var(--muted)', fontSize:'0.8rem'}}>{p.id_paciente}</td>
+                    <td>
+                      <div className="name-cell">
+                        <div className="avatar" style={{background: `linear-gradient(135deg, ${getColor(p.nombre)}, ${getColor(p.nombre)}cc)`}}>
+                          {getInitials(p.nombre)}
+                        </div>
+                        <div>
+                          <div style={{fontWeight:600}}>{p.nombre}</div>
+                          <div style={{fontSize:'0.78rem', color:'var(--muted)'}}>
+                            {p.genero === 'M' ? 'Masculino' : 'Femenino'}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{p.fecha_nacimiento?.split('T')[0]}</td>
+                    <td style={{color:'var(--muted)'}}>{p.telefono || '—'}</td>
+                    <td>{p.peso_kg} kg</td>
+                    <td>
+                      <span className={`badge ${p.activo ? 'si' : 'no'}`}>
+                        {p.activo ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </td>
+                    <td><span className="citas-badge">{p.total_citas}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="table-footer">
+          <span className="count-text">Mostrando {pacientes.length} paciente{pacientes.length !== 1 ? 's' : ''}</span>
+          <button className="btn btn-sm" onClick={cargar}>↻ Actualizar</button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function App() {
+  const [vista, setVista] = useState('formulario');
+  const [refresh, setRefresh] = useState(0);
+
+  return (
+    <>
+      <nav>
+        <div className="nav-brand">
+          <div className="nav-icon">🏥</div>
+          <div>
+            <h1>HospitalApp</h1>
+            <span>Sistema de gestión de pacientes</span>
+          </div>
+        </div>
+        <button className={vista==='formulario' ? 'active' : ''} onClick={()=>setVista('formulario')}>
+          🧑‍⚕️ Registrar
+        </button>
+        <button className={vista==='lista' ? 'active' : ''} onClick={()=>setVista('lista')}>
+          📋 Pacientes
+        </button>
+      </nav>
+      <div className="container">
+        {vista === 'formulario'
+          ? <Formulario onGuardado={()=>setRefresh(r=>r+1)} />
+          : <Lista key={refresh} />
+        }
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
